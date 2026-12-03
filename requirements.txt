@@ -1,7 +1,18 @@
-pandas==2.3.3
-numpy==2.4.6
-scipy==1.17.1
-pyarrow==26.0.1
-pyspark==4.3.0      # cámbiala por la versión de Spark del clúster
-lenskit==2025.8.1
-xgboost==3.2.0
+# Python 3.12.10 (>= 3.12.5, requisito de LensKit)
+
+# Datos
+pandas>=2.2,<3
+numpy>=2.4
+scipy>=1.17
+pyarrow>=26
+
+# Recomendación
+pyspark==4.3.0       
+lenskit==2026.5.0
+xgboost>=3.2
+
+# Mediciones y gráficas
+psutil>=7.2
+matplotlib
+seaborn
+
