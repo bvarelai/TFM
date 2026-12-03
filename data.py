@@ -11,13 +11,20 @@ COLUMNS = [ "user_id", "item_id", "rating", "timestamp"]
 def load_and_normalize_data(dataset: str) -> pd.DataFrame:
     if dataset == "ml-100k":
         df = pd.read_csv(
-            DATA_DIR / dataset / dataset / "u.data",
+            DATA_DIR / dataset / "u.data",
             sep="\t",
             names=COLUMNS
         )        
-    elif dataset in ("ml-1m", "ml-10m"):
+    elif dataset in ("ml-1m"):
         df = pd.read_csv(
-            DATA_DIR / dataset / dataset  / "ratings.dat",
+            DATA_DIR / dataset  / "ratings.dat",
+            sep="::",
+            engine="python",
+            names=COLUMNS
+        )
+    elif dataset in ("ml-10m"): 
+         df = pd.read_csv(
+            DATA_DIR / "ml-10M100k"  / "ratings.dat",
             sep="::",
             engine="python",
             names=COLUMNS

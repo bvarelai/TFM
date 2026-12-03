@@ -1,5 +1,5 @@
 import json
-import sys
+import argparse
 import time
 from pathlib import Path
 
@@ -11,7 +11,10 @@ from data import (
 )
 from split import drop_items_not_in_train, split_data_temporal, validate_split
 
-PROCESSED_DIR = Path("data/processed")
+BASE_DIR = Path(__file__).resolve().parent
+PROCESSED_DIR = BASE_DIR / "data" / "processed"
+ALL_DATASETS = ["ml-100k", "ml-1m", "ml-10m"]
+
 
 MIN_USER_INTERACTIONS = 5
 MIN_ITEM_INTERACTIONS = 1
@@ -68,8 +71,23 @@ def prepare(dataset: str):
 
     print(f"train={len(train)} val={len(val)} test={len(test)}")
     print(f"tiempos: { {k: round(v, 2) for k, v in timings.items()} }") 
+    return timings
 
 if __name__ == "__main__":
-    datasets = sys.argv[1:] or ["ml-100k", "ml-1m", "ml-10m"]
-    for ds in datasets:
-        prepare(ds)
+    parser = argparse.ArgumentParser(description="Prepara los datasets de MovieLens.")
+    parser.add_argument("datasets", nargs="*", default=ALL_DATASETS)
+    parser.add_argument(
+        "--timings-out",
+        type=Path,
+        default=None,
+        help="Fichero JSON donde escribir los tiempos (solo con un dataset).",
+    )
+    args = parser.parse_args()
+
+    if args.timings_out is not None and len(args.datasets) != 1:
+        parser.error("--timings-out requiere exactamente un dataset.")
+
+    for ds in args.datasets:
+        timings = prepare(ds)
+        if args.timings_out is not None:
+            args.timings_out.write_text(json.dumps(timings), encoding="utf-8")
