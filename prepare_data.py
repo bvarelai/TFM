@@ -16,13 +16,15 @@ from config import BASE_DIR, PROCESSED_DIR, ALL_DATASETS, MIN_USER_INTERACTIONS,
 def prepare(dataset: str):
     print(f"\n=== {dataset} ===")
     timings = {}
-
+     
     t0 = time.perf_counter()
     df = load_and_normalize_data(dataset)
     print("load:", type(df))
 
     timings["load_s"] = time.perf_counter() - t0
 
+    stats_raw = get_dataset_stats(df)
+   
     t0 = time.perf_counter()
     df = clean_data(df)
     print("load:", type(df))
@@ -32,7 +34,7 @@ def prepare(dataset: str):
 
     timings["clean_filter_s"] = time.perf_counter() - t0
 
-    stats = get_dataset_stats(df)
+    stats_processed = get_dataset_stats(df)
 
     t0 = time.perf_counter()
     train, val, test = split_data_temporal(df, TEST_RATIO, VAL_RATIO)
@@ -49,17 +51,25 @@ def prepare(dataset: str):
     test.to_parquet(out_dir / "test.parquet", index=False)
     timings["save_s"] = time.perf_counter() - t0
 
-    stats["split_sizes"] = {"train": len(train), "val": len(val), "test": len(test)}
-    stats["params"] = {
-        "min_user": MIN_USER_INTERACTIONS,
-        "min_item": MIN_ITEM_INTERACTIONS,
-        "test_ratio": TEST_RATIO,
-        "val_ratio": VAL_RATIO,
+    stats = {
+        "raw": stats_raw,
+        "processed": stats_processed,
+        "split_sizes": {
+            "train": len(train),
+            "val": len(val),
+            "test": len(test)
+        },
+        "params": {
+            "min_user": MIN_USER_INTERACTIONS,
+            "min_item": MIN_ITEM_INTERACTIONS,
+            "test_ratio": TEST_RATIO,
+            "val_ratio": VAL_RATIO
+        },
+        "prep_timings": timings
     }
-    stats["prep_timings"] = timings
 
     with open(out_dir / "stats.json", "w", encoding="utf-8") as f:
-        json.dump(stats, f, indent=2)
+        json.dump(stats_processed, f, indent=2)
 
     print(f"train={len(train)} val={len(val)} test={len(test)}")
     print(f"tiempos: { {k: round(v, 2) for k, v in timings.items()} }") 

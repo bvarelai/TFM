@@ -1,5 +1,10 @@
 from pathlib import Path
 
+RAW_DATASET_DIRS = {
+    "ml-100k": "ml-100k",
+    "ml-1m": "ml-1m",
+    "ml-10m": "ml-10M100K",
+}
 BASE_DIR = Path(__file__).resolve().parent
 COLUMNS = ["user_id", "item_id", "rating", "timestamp"]
 PROCESSED_DIR = BASE_DIR / "data" / "processed"

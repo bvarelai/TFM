@@ -8,7 +8,7 @@ Uso:
 Cada repeticion se lanza en un proceso nuevo, de modo que:
   - no se arrastra memoria ni modulos cargados de la repeticion anterior
   - la memoria pico y la CPU se miden desde fuera con psutil
-Los resultados se anaden a results/runs.csv.
+Los resultados se anaden a results/result.csv.
 """
 import argparse
 import json
@@ -98,4 +98,4 @@ if __name__ == "__main__":
         all_rows.extend(rows)
 
     print_summary(all_rows)
-    print(f"\nResultados anadidos a result/runs.csv (run_id={run_id})")
+    print(f"\nResultados anadidos a result/result.csv (run_id={run_id})")
