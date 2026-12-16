@@ -1,9 +1,6 @@
 from pathlib import Path
 import pandas as pd
-
-DATA_DIR = Path("data/raw")
-
-COLUMNS = [ "user_id", "item_id", "rating", "timestamp"]
+from config import RAW_DIR, COLUMNS
 
 # --------------------------------------------------------------------------
 # Carga
@@ -11,20 +8,20 @@ COLUMNS = [ "user_id", "item_id", "rating", "timestamp"]
 def load_and_normalize_data(dataset: str) -> pd.DataFrame:
     if dataset == "ml-100k":
         df = pd.read_csv(
-            DATA_DIR / dataset / "u.data",
+            RAW_DIR / dataset / "u.data",
             sep="\t",
             names=COLUMNS
         )        
     elif dataset in ("ml-1m"):
         df = pd.read_csv(
-            DATA_DIR / dataset  / "ratings.dat",
+            RAW_DIR / dataset  / "ratings.dat",
             sep="::",
             engine="python",
             names=COLUMNS
         )
     elif dataset in ("ml-10m"): 
          df = pd.read_csv(
-            DATA_DIR / "ml-10M100k"  / "ratings.dat",
+            RAW_DIR / "ml-10M100k"  / "ratings.dat",
             sep="::",
             engine="python",
             names=COLUMNS

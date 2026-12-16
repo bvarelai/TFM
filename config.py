@@ -1,6 +1,49 @@
 from pathlib import Path
 
-PROCESSED_DIR = Path("data/processed")
-RESULTS_DIR = Path("results")
+BASE_DIR = Path(__file__).resolve().parent
+COLUMNS = ["user_id", "item_id", "rating", "timestamp"]
+PROCESSED_DIR = BASE_DIR / "data" / "processed"
+RAW_DIR = BASE_DIR / "data" / "raw"
+RESULTS_DIR = BASE_DIR / "result"
+RUNS_CSV = RESULTS_DIR / "results.csv"
+ENV_JSON = RESULTS_DIR / "environment.json"
+FIG_PREP_DIR = RESULTS_DIR / "figures" / "prep"
+FIG_ALS_DIR = RESULTS_DIR / "figures" / "als"
+ALL_DATASETS = ["ml-100k", "ml-1m", "ml-10m"]
+LABELS = {"ml-100k": "MovieLens 100K", "ml-1m": "MovieLens 1M", "ml-10m": "MovieLens 10M"}
+PACKAGES = ["pandas", "numpy", "scipy", "pyarrow", "pyspark", "lenskit", "xgboost", "psutil"]
 K = 20
 RELEVANT_THRESHOLD = 4.0  # solo para evaluar ranking, no para entrenar
+MIN_USER_INTERACTIONS = 5
+MIN_ITEM_INTERACTIONS = 1
+TEST_RATIO = 0.2
+VAL_RATIO = 0.1
+DS_COLORS = {"ml-100k": "#4C72B0", "ml-1m": "#DD8452", "ml-10m": "#55A868"}
+FIELDS = [
+    "run_id",
+    "fecha",
+    "equipo",
+    "dataset",
+    "implementacion",
+    "nucleos",
+    "nucleos_disponibles",
+    "calentamiento",   # 1 = ejecucion de calentamiento (se guarda, pero se marca)
+    "repeticion",
+    "fase",
+    "segundos",
+    "mem_pico_mb",     # solo en la fila fase="total_proceso"
+    "cpu_pct",         # solo en la fila fase="total_proceso"
+]
+PHASES = ["load", "clean_filter", "split", "save"]
+PHASE_LABELS = {
+    "load": "Carga",
+    "clean_filter": "Limpieza y filtrado",
+    "split": "Partición",
+    "save": "Guardado",
+}
+PHASE_COLORS = {
+    "load": "#264653",
+    "clean_filter": "#2a9d8f",
+    "split": "#e9c46a",
+    "save": "#e76f51",
+}

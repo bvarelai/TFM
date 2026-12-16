@@ -13,32 +13,8 @@ import time
 from datetime import datetime
 from importlib import metadata
 from pathlib import Path
-
 import psutil
-
-BASE_DIR = Path(__file__).resolve().parent
-RESULTS_DIR = BASE_DIR / "results"
-RUNS_CSV = RESULTS_DIR / "runs.csv"
-ENV_JSON = RESULTS_DIR / "environment.json"
-
-FIELDS = [
-    "run_id",
-    "fecha",
-    "equipo",
-    "dataset",
-    "implementacion",
-    "nucleos",
-    "nucleos_disponibles",
-    "calentamiento",   # 1 = ejecucion de calentamiento (se guarda, pero se marca)
-    "repeticion",
-    "fase",
-    "segundos",
-    "mem_pico_mb",     # solo en la fila fase="total_proceso"
-    "cpu_pct",         # solo en la fila fase="total_proceso"
-]
-
-PACKAGES = ["pandas", "numpy", "scipy", "pyarrow", "pyspark", "lenskit", "xgboost", "psutil"]
-
+from config import BASE_DIR, RESULTS_DIR, RUNS_CSV, ENV_JSON, FIELDS, PACKAGES
 
 # --------------------------------------------------------------------------
 # Identificacion y entorno

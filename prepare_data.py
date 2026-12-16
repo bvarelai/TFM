@@ -11,15 +11,7 @@ from data import (
 )
 from split import drop_items_not_in_train, split_data_temporal, validate_split
 
-BASE_DIR = Path(__file__).resolve().parent
-PROCESSED_DIR = BASE_DIR / "data" / "processed"
-ALL_DATASETS = ["ml-100k", "ml-1m", "ml-10m"]
-
-
-MIN_USER_INTERACTIONS = 5
-MIN_ITEM_INTERACTIONS = 1
-TEST_RATIO = 0.2
-VAL_RATIO = 0.1
+from config import BASE_DIR, PROCESSED_DIR, ALL_DATASETS, MIN_USER_INTERACTIONS, MIN_ITEM_INTERACTIONS, TEST_RATIO, VAL_RATIO
 
 def prepare(dataset: str):
     print(f"\n=== {dataset} ===")

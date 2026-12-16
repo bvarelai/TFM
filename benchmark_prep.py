@@ -15,6 +15,7 @@ import json
 import sys
 import tempfile
 from pathlib import Path
+from config import ALL_DATASETS, BASE_DIR, PHASES
 
 from bench_utils import (
     append_rows,
@@ -24,10 +25,6 @@ from bench_utils import (
     run_monitored,
     save_environment,
 )
-
-BASE_DIR = Path(__file__).resolve().parent
-ALL_DATASETS = ["ml-100k", "ml-1m", "ml-10m"]
-PHASES = ["load", "clean_filter", "split", "save"]
 
 
 def benchmark(dataset: str, reps: int, warmup: int, run_id: str) -> list[dict]:
@@ -101,4 +98,4 @@ if __name__ == "__main__":
         all_rows.extend(rows)
 
     print_summary(all_rows)
-    print(f"\nResultados anadidos a results/runs.csv (run_id={run_id})")
+    print(f"\nResultados anadidos a result/runs.csv (run_id={run_id})")
