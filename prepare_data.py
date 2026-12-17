@@ -9,7 +9,7 @@ from data import (
     get_dataset_stats,
     load_and_normalize_data,
 )
-from split import drop_items_not_in_train, split_data_temporal, validate_split
+from split import drop_items_not_in_train, get_split_stats, split_data_temporal, validate_split
 
 from config import BASE_DIR, PROCESSED_DIR, ALL_DATASETS, MIN_USER_INTERACTIONS, MIN_ITEM_INTERACTIONS, TEST_RATIO, VAL_RATIO
 
@@ -38,8 +38,11 @@ def prepare(dataset: str):
 
     t0 = time.perf_counter()
     train, val, test = split_data_temporal(df, TEST_RATIO, VAL_RATIO)
-    val, test = drop_items_not_in_train(train, val, test)
+    #val, test = drop_items_not_in_train(train, val, test)
+    (val, test), cold_item_stats = drop_items_not_in_train(train, val, test, return_stats=True)
+    cold_item_stats["test"] = cold_item_stats.pop("partition_1")
     validate_split(train, val, test)
+    split_stats = get_split_stats(train, val, test)
     timings["split_s"] = time.perf_counter() - t0
 
     out_dir = PROCESSED_DIR / dataset
@@ -51,9 +54,13 @@ def prepare(dataset: str):
     test.to_parquet(out_dir / "test.parquet", index=False)
     timings["save_s"] = time.perf_counter() - t0
 
+   
     stats = {
+        "dataset": dataset,
         "raw": stats_raw,
         "processed": stats_processed,
+        "split": split_stats,
+        "cold_items": cold_item_stats,
         "split_sizes": {
             "train": len(train),
             "val": len(val),
@@ -69,7 +76,7 @@ def prepare(dataset: str):
     }
 
     with open(out_dir / "stats.json", "w", encoding="utf-8") as f:
-        json.dump(stats_processed, f, indent=2)
+        json.dump(stats, f, indent=2, ensure_ascii=False)
 
     print(f"train={len(train)} val={len(val)} test={len(test)}")
     print(f"tiempos: { {k: round(v, 2) for k, v in timings.items()} }") 

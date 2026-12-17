@@ -3,6 +3,8 @@ Utilidades comunes para medir tiempos y recursos.
 Las usan benchmark_prep.py y, mas adelante, las implementaciones de ALS,
 para que todas las filas de results/runs.csv tengan el mismo formato.
 """
+import math
+import os
 import csv
 import json
 import platform
@@ -20,7 +22,7 @@ from config import BASE_DIR, RESULTS_DIR, RUNS_CSV, ENV_JSON, FIELDS, PACKAGES
 # Identificacion y entorno
 # --------------------------------------------------------------------------
 def new_run_id() -> str:
-    return datetime.now().strftime("%Y%m%d-%H%M%S")
+    return datetime.now().strftime("%Y%m%d-%H%M%S-%f")
 
 
 def hostname() -> str:
@@ -47,6 +49,12 @@ def save_environment() -> dict:
         "ram_gb": round(psutil.virtual_memory().total / 1e9, 1),
         "paquetes": versions,
     }
+    info["thread_settings"] = {
+        "OMP_NUM_THREADS": os.environ.get("OMP_NUM_THREADS"),
+        "MKL_NUM_THREADS": os.environ.get("MKL_NUM_THREADS"),
+        "OPENBLAS_NUM_THREADS": os.environ.get("OPENBLAS_NUM_THREADS"),
+        "NUMEXPR_NUM_THREADS": os.environ.get("NUMEXPR_NUM_THREADS")
+    }
 
     data = {}
     if ENV_JSON.exists():
@@ -69,13 +77,93 @@ def make_row(**kwargs) -> dict:
 
 
 def append_rows(rows: list[dict]) -> None:
+    
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("rows debe ser una lista no vacía.")
+
+    required_fields = set(FIELDS)
+    validated_rows = []
+
+    for i, row in enumerate(rows):
+        if not isinstance(row, dict):
+            raise TypeError(
+                f"La fila {i} no es un diccionario."
+            )
+
+        row_fields = set(row.keys())
+
+        missing = required_fields - row_fields
+        unexpected = row_fields - required_fields
+
+        if missing:
+            raise ValueError(
+                f"Faltan campos en la fila {i}: {sorted(missing)}"
+            )
+
+        if unexpected:
+            raise ValueError(
+                f"Campos desconocidos en la fila {i}: "
+                f"{sorted(unexpected)}"
+            )
+
+        # Validaciones de valores
+        if not row["run_id"]:
+            raise ValueError(f"run_id vacío en la fila {i}.")
+
+        if not row["dataset"]:
+            raise ValueError(f"dataset vacío en la fila {i}.")
+
+        if not row["fase"]:
+            raise ValueError(f"fase vacía en la fila {i}.")
+
+        if row["calentamiento"] not in (0, 1):
+            raise ValueError(
+                f"calentamiento debe ser 0 o 1 en la fila {i}."
+            )
+
+        try:
+            segundos = float(row["segundos"])
+        except (TypeError, ValueError):
+            raise ValueError(
+                f"segundos no es numérico en la fila {i}."
+            )
+
+        if not math.isfinite(segundos) or segundos < 0:
+            raise ValueError(
+                f"segundos debe ser un número finito no negativo "
+                f"en la fila {i}."
+            )
+
+        # Las métricas de recursos son opcionales, pero si existen
+        # deben ser numéricas, finitas y no negativas.
+        for field in ("mem_pico_mb", "cpu_pct"):
+            value = row[field]
+
+            if value == "":
+                continue
+
+            try:
+                value = float(value)
+            except (TypeError, ValueError):
+                raise ValueError(
+                    f"{field} no es numérico en la fila {i}."
+                )
+
+            if not math.isfinite(value) or value < 0:
+                raise ValueError(
+                    f"{field} debe ser finito y no negativo "
+                    f"en la fila {i}."
+                )
+
+        validated_rows.append(row)
+    
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     new_file = not RUNS_CSV.exists()
     with open(RUNS_CSV, "a", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=FIELDS)
         if new_file:
             writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows(validated_rows)
 
 
 # --------------------------------------------------------------------------
@@ -104,6 +192,9 @@ def run_monitored(cmd: list[str], cwd=None, interval: float = 0.05) -> dict:
       - memoria pico (proceso + hijos; si hay hijos, es una cota superior)
       - CPU media = tiempo de CPU / tiempo de reloj * 100 (puede superar 100)
     """
+    if interval <= 0:
+        raise ValueError(f"interval debe ser > 0, no {interval}")
+    
     t0 = time.perf_counter()
     proc = subprocess.Popen(cmd, cwd=cwd)
     ps = psutil.Process(proc.pid)
@@ -118,7 +209,7 @@ def run_monitored(cmd: list[str], cwd=None, interval: float = 0.05) -> dict:
             cpu = 0.0
             for p in procs:
                 try:
-                    mem += _peak_mem_bytes(p)
+                    mem += _peak_mem_bytes(p) # estimación de memoria pico del proceso y sus hijos
                     times = p.cpu_times()
                     cpu += times.user + times.system
                 except (psutil.NoSuchProcess, psutil.AccessDenied):
@@ -146,6 +237,12 @@ def run_monitored(cmd: list[str], cwd=None, interval: float = 0.05) -> dict:
 # --------------------------------------------------------------------------
 def medir(fn, n: int = 5, warmup: int = 1) -> dict:
     """Ejecuta fn() warmup+n veces y devuelve los tiempos de las n medidas."""
+    
+    if n <= 0:
+        raise ValueError(f"n debe ser > 0, no {n}")
+    if warmup < 0:
+        raise ValueError(f"warmup debe ser >= 0, no {warmup}")
+    
     for _ in range(warmup):
         fn()
     tiempos = []

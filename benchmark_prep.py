@@ -8,7 +8,7 @@ Uso:
 Cada repeticion se lanza en un proceso nuevo, de modo que:
   - no se arrastra memoria ni modulos cargados de la repeticion anterior
   - la memoria pico y la CPU se miden desde fuera con psutil
-Los resultados se anaden a results/result.csv.
+Los resultados se anaden a results/results.csv.
 """
 import argparse
 import json
@@ -30,6 +30,11 @@ from bench_utils import (
 def benchmark(dataset: str, reps: int, warmup: int, run_id: str) -> list[dict]:
     rows = []
 
+    if reps < 0 :
+        raise ValueError(f"reps debe ser >= 0, no {reps}")
+    if warmup < 0:
+        raise ValueError(f"warmup debe ser >= 0, no {warmup}")
+    
     with tempfile.TemporaryDirectory() as tmp:
         timings_file = Path(tmp) / "timings.json"
 
@@ -55,8 +60,26 @@ def benchmark(dataset: str, reps: int, warmup: int, run_id: str) -> list[dict]:
                     "se detiene el benchmark."
                 )
 
+            if not timings_file.exists():
+                raise RuntimeError(
+                    f"prepare_data.py no genero el archivo {timings_file}; "
+                    "se detiene el benchmark."
+                )
+        
             timings = json.loads(timings_file.read_text(encoding="utf-8"))
 
+            required_timings = {
+                f"{phase}_s"
+                for phase in PHASES
+            }
+
+            missing = required_timings - timings.keys()
+
+            if missing:
+                raise RuntimeError(
+                    f"Faltan tiempos de preparación: {sorted(missing)}"
+                )
+            
             common = dict(
                 run_id=run_id,
                 dataset=dataset,
@@ -87,6 +110,9 @@ if __name__ == "__main__":
     parser.add_argument("--reps", type=int, default=5, help="repeticiones medidas")
     parser.add_argument("--warmup", type=int, default=1, help="ejecuciones de calentamiento")
     args = parser.parse_args()
+    invalid = set(args.datasets) - set(ALL_DATASETS)
+    if invalid:
+        parser.error(f"datasets desconocidos: {invalid}")
 
     save_environment()
     run_id = new_run_id()
@@ -98,4 +124,6 @@ if __name__ == "__main__":
         all_rows.extend(rows)
 
     print_summary(all_rows)
-    print(f"\nResultados anadidos a result/result.csv (run_id={run_id})")
+    print(f"\nResultados anadidos a result/results.csv (run_id={run_id})")
+
+    # El calentamiento es una ejecucion previa del proceso completo, no un calentamiento interno del mismo proceso.

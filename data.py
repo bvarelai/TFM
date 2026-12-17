@@ -190,10 +190,10 @@ def clean_data(df: pd.DataFrame) -> pd.DataFrame:
     numeric_columns = ["user_id", "item_id", "rating", "timestamp"]
 
     for column in numeric_columns:
-    df[column] = pd.to_numeric(
-        df[column],
-        errors="coerce"
-    )
+        df[column] = pd.to_numeric(
+            df[column],
+            errors="coerce"
+        )
 
     df = df.replace([np.inf, -np.inf], np.nan)
     df = df.dropna(subset=numeric_columns)
