@@ -1,16 +1,11 @@
 from pathlib import Path
 import pandas as pd
+import numpy as np
 from config import RAW_DIR, COLUMNS, RAW_DATASET_DIRS
 
 # --------------------------------------------------------------------------
 # Carga
 # --------------------------------------------------------------------------
-
-import numpy as np
-import pandas as pd
-
-from config import RAW_DIR, COLUMNS
-
 
 def validate_raw_data(df: pd.DataFrame) -> pd.DataFrame:
     """
