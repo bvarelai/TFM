@@ -3,7 +3,7 @@ Genera las figuras de la parte de preparacion de datos.
 
 Entradas:
   data/processed/<dataset>/stats.json y *.parquet   (prepare_data.py)
-  results/runs.csv                                  (benchmark_prep.py)
+  result/results.csv                                  (benchmark_prep.py)
 
 Salidas (PDF vectorial para LaTeX + PNG de previsualizacion):
   results/figures/fig1_valoraciones.*        distribucion de valoraciones
@@ -113,13 +113,13 @@ def ccdf(counts: np.ndarray):
 # Figura 1: distribucion de valoraciones
 # --------------------------------------------------------------------------
 def fig_rating_distribution(stats: dict) -> None:
-    ratings = sorted({float(k) for s in stats.values() for k in s["rating_distribution"]})
+    ratings = sorted({float(k) for s in stats.values() for k in s["processed"]["rating_distribution"]})
     x = np.arange(len(ratings))
     width = 0.8 / len(stats)
 
     fig, ax = plt.subplots(figsize=(7.5, 4))
     for i, (ds, s) in enumerate(stats.items()):
-        dist = {float(k): v for k, v in s["rating_distribution"].items()}
+        dist = {float(k): v for k, v in s["processed"]["rating_distribution"].items()}
         total = sum(dist.values())
         y = [dist.get(r, 0) / total * 100 for r in ratings]
         offset = (i - (len(stats) - 1) / 2) * width
@@ -147,6 +147,8 @@ def fig_rating_distribution(stats: dict) -> None:
 # --------------------------------------------------------------------------
 # Figura 2: cola larga por usuario e item
 # --------------------------------------------------------------------------
+# Figura 2. Distribución de interacciones por usuario y película en las particiones evaluables (train, validation y test), después del filtrado de películas no presentes en entrenamiento.
+
 def fig_long_tail(stats: dict) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(10, 4), constrained_layout=True)
     drawn = False
@@ -184,6 +186,7 @@ def fig_long_tail(stats: dict) -> None:
 # --------------------------------------------------------------------------
 # Figura 3: esquema del split temporal (ilustrativo, no usa datos)
 # --------------------------------------------------------------------------
+# Representación esquemática del particionado temporal de las interacciones de cada usuario. Las valoraciones más antiguas se asignan al conjunto de entrenamiento, mientras que las más recientes se reservan para validación y test.
 def fig_split_schema() -> None:
     sizes = [5, 10, 20, 40]
     colors = {"train": "#4C72B0", "val": "#DD8452", "test": "#C44E52"}
@@ -223,6 +226,7 @@ def fig_split_schema() -> None:
 # --------------------------------------------------------------------------
 # Figura 4: tiempo por fase
 # --------------------------------------------------------------------------
+# Comprobar que la ejecucion registre todas las fases (load, clean_filter, split, save).
 def fig_phase_times(runs: pd.DataFrame) -> None:
     phase_rows = runs[runs["fase"].isin(PHASES)]
     datasets = [d for d in ALL_DATASETS if d in set(phase_rows["dataset"])]
@@ -278,6 +282,7 @@ def fig_scaling(runs: pd.DataFrame, stats: dict) -> None:
     totals = (
         phase_rows.groupby(["dataset", "run_id", "repeticion"])["segundos"].sum().reset_index()
     )
+    # Memoria pico del proceso de preparación (incluye interprete e imports)
     mem_rows = runs[runs["fase"] == "total_proceso"]
 
     datasets = [d for d in ALL_DATASETS if d in stats and d in set(totals["dataset"])]
@@ -285,7 +290,7 @@ def fig_scaling(runs: pd.DataFrame, stats: dict) -> None:
         print("[aviso] se necesitan al menos 2 datasets con mediciones para la figura 5")
         return
 
-    n_inter = np.array([stats[d]["num_interactions"] for d in datasets], dtype=float)
+    n_inter = np.array([stats[d]["processed"]["num_interactions"] for d in datasets], dtype=float)
     t_mean = np.array([totals[totals["dataset"] == d]["segundos"].mean() for d in datasets])
     t_std = np.array([totals[totals["dataset"] == d]["segundos"].std() for d in datasets])
     m_mean = np.array([mem_rows[mem_rows["dataset"] == d]["mem_pico_mb"].mean() for d in datasets])
@@ -328,7 +333,7 @@ def fig_scaling(runs: pd.DataFrame, stats: dict) -> None:
 # --------------------------------------------------------------------------
 def main() -> None:
     parser = argparse.ArgumentParser(description="Figuras de la preparación de datos.")
-    parser.add_argument("--equipo", default=None, help="equipo del que leer runs.csv")
+    parser.add_argument("--equipo", default=None, help="equipo del que leer results.csv")
     args = parser.parse_args()
 
     stats = load_stats()
