@@ -6,11 +6,11 @@ Entradas:
   result/results.csv                                  (benchmark_prep.py)
 
 Salidas (PDF vectorial para LaTeX + PNG de previsualizacion):
-  results/figures/fig1_valoraciones.*        distribucion de valoraciones
-  results/figures/fig2_cola_larga.*          interacciones por usuario e item
-  results/figures/fig3_esquema_split.*       esquema del split temporal (no usa datos)
-  results/figures/fig4_tiempo_fases.*        tiempo por fase de la preparacion
-  results/figures/fig5_escalabilidad_prep.*  tiempo y memoria frente al volumen
+  result/figures/fig1_valoraciones.*        distribucion de valoraciones
+  result/figures/fig2_cola_larga.*          interacciones por usuario e item
+  result/figures/fig3_esquema_split.*       esquema del split temporal (no usa datos)
+  result/figures/fig4_tiempo_fases.*        tiempo por fase de la preparacion
+  result/figures/fig5_escalabilidad_prep.*  tiempo y memoria frente al volumen
 
 Notas:
   - Los tiempos usan solo las repeticiones medidas (calentamiento == 0).

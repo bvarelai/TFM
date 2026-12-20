@@ -7,6 +7,33 @@ from config import RAW_DIR, COLUMNS, RAW_DATASET_DIRS
 # Carga
 # --------------------------------------------------------------------------
 
+def find_dataset_file(dataset: str, filename: str) -> Path:
+    """
+    Localiza un archivo del dataset aunque esté dentro
+    de una o varias carpetas anidadas.
+    """
+    dataset_dir = RAW_DIR / RAW_DATASET_DIRS[dataset]
+
+    if not dataset_dir.exists():
+        raise FileNotFoundError(
+            f"No existe el directorio del dataset: {dataset_dir}"
+        )
+
+    matches = list(dataset_dir.rglob(filename))
+
+    if not matches:
+        raise FileNotFoundError(
+            f"No se ha encontrado {filename} dentro de {dataset_dir}"
+        )
+
+    if len(matches) > 1:
+        raise ValueError(
+            f"Se han encontrado varios archivos {filename}: {matches}"
+        )
+
+    return matches[0]
+
+
 def validate_raw_data(df: pd.DataFrame) -> pd.DataFrame:
     """
     Comprueba la estructura y la validez básica de los datos
@@ -112,23 +139,26 @@ def validate_raw_data(df: pd.DataFrame) -> pd.DataFrame:
 
     return df
 
-def load_and_normalize_data(dataset: str) -> pd.DataFrame:
+def load_and_standardize_data(dataset: str) -> pd.DataFrame:
     if dataset == "ml-100k":
+        file_path = find_dataset_file(dataset, "u.data")
         df = pd.read_csv(
-            RAW_DIR / RAW_DATASET_DIRS[dataset] / "u.data",
+            file_path,
             sep="\t",
             names=COLUMNS
         )        
     elif dataset == "ml-1m":
+        file_path = find_dataset_file(dataset, "ratings.dat")
         df = pd.read_csv(
-            RAW_DIR / RAW_DATASET_DIRS[dataset] / "ratings.dat",
+            file_path,
             sep="::",
             engine="python",
             names=COLUMNS
         )
     elif dataset == "ml-10m": 
+         file_path = find_dataset_file(dataset, "ratings.dat")
          df = pd.read_csv(
-            RAW_DIR / RAW_DATASET_DIRS[dataset] / "ratings.dat",
+            file_path,
             sep="::",
             engine="python",
             names=COLUMNS

@@ -1,18 +1,18 @@
-# Python 3.12.10 (>= 3.12.5, requisito de LensKit)
+# Python 3.11.9
 
 # Datos
-pandas>=2.2,<3
-numpy>=2.4
-scipy>=1.17
-pyarrow>=26
+pandas==2.2.3
+numpy==2.1.3
+scipy==1.15.3
+pyarrow==20.0.0
 
 # Recomendación
 pyspark==4.3.0       
-lenskit==2026.5.0
-xgboost>=3.2
+lenskit==2025.5.0
+xgboost==3.2.0
 
 # Mediciones y gráficas
-psutil>=7.2
-matplotlib
-seaborn
+psutil==7.2.0
+matplotlib==3.10.0
+seaborn==0.13.2
 

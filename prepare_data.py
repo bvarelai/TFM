@@ -7,7 +7,7 @@ from data import (
     clean_data,
     filter_min_interactions,
     get_dataset_stats,
-    load_and_normalize_data,
+    load_and_standardize_data,
 )
 from split import drop_items_not_in_train, get_split_stats, split_data_temporal, validate_split
 
@@ -18,7 +18,7 @@ def prepare(dataset: str):
     timings = {}
      
     t0 = time.perf_counter()
-    df = load_and_normalize_data(dataset)
+    df = load_and_standardize_data(dataset)
     print("load:", type(df))
 
     timings["load_s"] = time.perf_counter() - t0
@@ -40,7 +40,6 @@ def prepare(dataset: str):
     train, val, test = split_data_temporal(df, TEST_RATIO, VAL_RATIO)
     #val, test = drop_items_not_in_train(train, val, test)
     (val, test), cold_item_stats = drop_items_not_in_train(train, val, test, return_stats=True)
-    cold_item_stats["test"] = cold_item_stats.pop("partition_1")
     validate_split(train, val, test)
     split_stats = get_split_stats(train, val, test)
     timings["split_s"] = time.perf_counter() - t0

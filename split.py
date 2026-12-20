@@ -66,8 +66,13 @@ def drop_items_not_in_train(train: pd.DataFrame, *others: pd.DataFrame, return_s
     stats = {}
 
     for i, part in enumerate(others):
-
-        name = "val" if i == 0 else f"partition_{name}"    
+        if i == 0:
+            name = "val"
+        elif i == 1:
+            name = "test"
+        else:
+            name = f"partition_{i + 1}"
+        
         mask = part["item_id"].isin(known_items)
         total = len(part)
         discarded = int((~mask).sum())

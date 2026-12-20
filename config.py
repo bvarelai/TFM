@@ -3,7 +3,7 @@ from pathlib import Path
 RAW_DATASET_DIRS = {
     "ml-100k": "ml-100k",
     "ml-1m": "ml-1m",
-    "ml-10m": "ml-10M100K",
+    "ml-10m": "ml-10m",
 }
 BASE_DIR = Path(__file__).resolve().parent
 COLUMNS = ["user_id", "item_id", "rating", "timestamp"]
@@ -25,20 +25,44 @@ TEST_RATIO = 0.2
 VAL_RATIO = 0.1
 DS_COLORS = {"ml-100k": "#4C72B0", "ml-1m": "#DD8452", "ml-10m": "#55A868"}
 FIELDS = [
+    # Identificación de la ejecución
     "run_id",
     "fecha",
     "equipo",
     "dataset",
     "implementacion",
+    "modelo",
     "nucleos",
     "nucleos_disponibles",
-    "calentamiento",   # 1 = ejecucion de calentamiento (se guarda, pero se marca)
+    "calentamiento",
     "repeticion",
+
+    # Fase y tiempos
     "fase",
     "segundos",
-    "mem_pico_mb",     # solo en la fila fase="total_proceso"
-    "cpu_pct",         # solo en la fila fase="total_proceso"
+
+    # Tamaño de los datos
+    "n_raw",
+    "n_train",
+    "n_val",
+    "n_test",
+
+    # Hiperparámetros ALS
+    "factores",
+    "iteraciones",
+    "regularizacion",
+    "damping",
+
+    # Métricas de evaluación
+    "rmse",
+    "mae",
+    "coverage",
+
+    # Recursos
+    "mem_pico_mb",
+    "cpu_pct",
 ]
+
 PHASES = ["load", "clean_filter", "split", "save"]
 PHASE_LABELS = {
     "load": "Carga",

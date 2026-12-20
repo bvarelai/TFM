@@ -106,14 +106,11 @@ def benchmark(dataset: str, reps: int, warmup: int, run_id: str) -> list[dict]:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Benchmark de la preparacion de datos.")
-    parser.add_argument("datasets", nargs="*", default=ALL_DATASETS)
+    parser.add_argument( "--datasets", nargs="+", choices=ALL_DATASETS, default=ALL_DATASETS, help="datasets que se incluirán en el benchmark")   
     parser.add_argument("--reps", type=int, default=5, help="repeticiones medidas")
     parser.add_argument("--warmup", type=int, default=1, help="ejecuciones de calentamiento")
     args = parser.parse_args()
-    invalid = set(args.datasets) - set(ALL_DATASETS)
-    if invalid:
-        parser.error(f"datasets desconocidos: {invalid}")
-
+    
     save_environment()
     run_id = new_run_id()
 
