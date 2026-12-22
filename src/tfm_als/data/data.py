@@ -1,7 +1,7 @@
 from pathlib import Path
 import pandas as pd
 import numpy as np
-from config import RAW_DIR, COLUMNS, RAW_DATASET_DIRS
+from src.tfm_als.config import RAW_DIR, COLUMNS, RAW_DATASET_DIRS
 
 # --------------------------------------------------------------------------
 # Carga

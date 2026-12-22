@@ -3,15 +3,15 @@ import argparse
 import time
 from pathlib import Path
 
-from data import (
+from src.tfm_als.data.data import (
     clean_data,
     filter_min_interactions,
     get_dataset_stats,
     load_and_standardize_data,
 )
-from split import drop_items_not_in_train, get_split_stats, split_data_temporal, validate_split
+from TFM.src.tfm_als.data.split import drop_items_not_in_train, get_split_stats, split_data_temporal, validate_split
 
-from config import BASE_DIR, PROCESSED_DIR, ALL_DATASETS, MIN_USER_INTERACTIONS, MIN_ITEM_INTERACTIONS, TEST_RATIO, VAL_RATIO
+from TFM.src.tfm_als.config import BASE_DIR, PROCESSED_DIR, ALL_DATASETS, MIN_USER_INTERACTIONS, MIN_ITEM_INTERACTIONS, TEST_RATIO, VAL_RATIO
 
 def prepare(dataset: str):
     print(f"\n=== {dataset} ===")

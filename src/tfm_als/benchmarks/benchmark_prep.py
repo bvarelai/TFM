@@ -15,9 +15,9 @@ import json
 import sys
 import tempfile
 from pathlib import Path
-from config import ALL_DATASETS, BASE_DIR, PHASES
+from src.tfm_als.config import ALL_DATASETS, BASE_DIR, PHASES
 
-from bench_utils import (
+from src.tfm_als.utils.bench_utils import (
     append_rows,
     make_row,
     new_run_id,
@@ -84,6 +84,7 @@ def benchmark(dataset: str, reps: int, warmup: int, run_id: str) -> list[dict]:
                 run_id=run_id,
                 dataset=dataset,
                 implementacion="prepare",
+                modelo="none",
                 calentamiento=int(es_calentamiento),
                 repeticion=repeticion,
             )

@@ -36,7 +36,7 @@ import pandas as pd
 from matplotlib.patches import Rectangle
 from matplotlib.ticker import NullLocator
 
-from config import BASE_DIR, PROCESSED_DIR, RUNS_CSV, FIG_PREP_DIR, ALL_DATASETS, DS_COLORS, LABELS, PHASES, PHASE_LABELS, PHASE_COLORS, TEST_RATIO, VAL_RATIO, RELEVANT_THRESHOLD
+from src.tfm_als.config import BASE_DIR, PROCESSED_DIR, RUNS_CSV, FIG_PREP_DIR, ALL_DATASETS, DS_COLORS, LABELS, PHASES, PHASE_LABELS, PHASE_COLORS, TEST_RATIO, VAL_RATIO, RELEVANT_THRESHOLD
 
 plt.rcParams.update(
     {
