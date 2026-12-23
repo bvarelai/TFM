@@ -189,7 +189,7 @@ def append_rows(rows: list[dict]) -> None:
                         f"{field} debe ser un entero en la fila {i}."
                     )
 
-    validated_rows.append(row)
+        validated_rows.append(row)
     
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     new_file = not RUNS_CSV.exists()

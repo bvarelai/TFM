@@ -32,6 +32,8 @@ def run_lenskit(
 
     load_s = time.perf_counter() - load_start
 
+    run_id = new_run_id()
+    
     if train_df.empty or val_df.empty or test_df.empty:
         raise ValueError("Al menos uno de los DataFrames está vacío.")
 
@@ -123,28 +125,15 @@ def run_lenskit(
 
     
     # 8. Guardar predicciones
-    run_id = new_run_id()
     config_id = (
         f"k{embedding_size}_ep{epochs}_"
         f"reg{regularization}_damp{damping}_rep{rep}"
     )
 
     output_dir = (
-        RESULTS_DIR / dataset / "lenskit" / config_id
+        RESULTS_DIR / dataset / "lenskit" / config_id / run_id
     )
     output_dir.mkdir(parents=True, exist_ok=True)
-
-    preds_df.to_parquet(
-        output_dir / "preds.parquet",
-        index=False
-    )
-
-    with open(
-        output_dir / "metrics.json",
-        "w",
-        encoding="utf-8"
-    ) as f:
-        json.dump(metrics, f, indent=4)
 
     # 9a. Registrar resultados 
     
