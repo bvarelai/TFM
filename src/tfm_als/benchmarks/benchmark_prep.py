@@ -47,7 +47,8 @@ def benchmark(dataset: str, reps: int, warmup: int, run_id: str) -> list[dict]:
             result = run_monitored(
                 [
                     sys.executable,
-                    "prepare_data.py",
+                    "-m",
+                    "src.tfm_als.data.prepare_data",
                     dataset,
                     "--timings-out",
                     str(timings_file),

@@ -1,22 +1,29 @@
 from pathlib import Path
 
+BASE_DIR = Path(__file__).resolve().parents[2]
+
 RAW_DATASET_DIRS = {
     "ml-100k": "ml-100k",
     "ml-1m": "ml-1m",
     "ml-10m": "ml-10m",
 }
-BASE_DIR = Path(__file__).resolve().parent
+
 COLUMNS = ["user_id", "item_id", "rating", "timestamp"]
-PROCESSED_DIR = BASE_DIR / "data" / "processed"
+
 RAW_DIR = BASE_DIR / "data" / "raw"
+PROCESSED_DIR = BASE_DIR / "data" / "processed"
+
 RESULTS_DIR = BASE_DIR / "result"
 RUNS_CSV = RESULTS_DIR / "results.csv"
 ENV_JSON = RESULTS_DIR / "environment.json"
+
 FIG_PREP_DIR = RESULTS_DIR / "figures" / "prep"
 FIG_ALS_DIR = RESULTS_DIR / "figures" / "als"
+
 ALL_DATASETS = ["ml-100k", "ml-1m", "ml-10m"]
 ALL_LIBRARIES = ["lenskit", "pyspark"]
 ALL_STAGES = ["prep", "als"]
+
 LABELS = {"ml-100k": "MovieLens 100K", "ml-1m": "MovieLens 1M", "ml-10m": "MovieLens 10M"}
 PACKAGES = ["pandas", "numpy", "scipy", "pyarrow", "pyspark", "lenskit", "xgboost", "psutil"]
 K = 20

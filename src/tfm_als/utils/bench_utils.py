@@ -85,6 +85,7 @@ def append_rows(rows: list[dict]) -> None:
     validated_rows = []
 
     for i, row in enumerate(rows):
+        
         if not isinstance(row, dict):
             raise TypeError(
                 f"La fila {i} no es un diccionario."
@@ -135,74 +136,75 @@ def append_rows(rows: list[dict]) -> None:
             )
 
         # Campos numéricos opcionales: si están informados,
-    # deben contener valores finitos y no negativos.
-    numeric_fields = (
-        "mem_pico_mb",
-        "cpu_pct",
-        "n_raw",
-        "n_train",
-        "n_val",
-        "n_test",
-        "factores",
-        "iteraciones",
-        "regularizacion",
-        "damping",
-        "rmse",
-        "mae",
-        "coverage",
-    )
+        # deben contener valores finitos y no negativos.
+        numeric_fields = (
+            "mem_pico_mb",
+            "cpu_pct",
+            "n_raw",
+            "n_train",
+            "n_val",
+            "n_test",
+            "factores",
+            "iteraciones",
+            "regularizacion",
+            "damping",
+            "rmse",
+            "mae",
+            "coverage",
+        )
 
-    for field in numeric_fields:
-        value = row[field]
+        for field in numeric_fields:
+            value = row[field]
 
-        if value == "":
-            continue
+            if value == "":
+                continue
 
-        try:
-            value = float(value)
-        except (TypeError, ValueError):
-            raise ValueError(
-                f"{field} no es numérico en la fila {i}."
-            )
-
-        if not math.isfinite(value) or value < 0:
-            raise ValueError(
-                f"{field} debe ser finito y no negativo "
-                f"en la fila {i}."
-            )
-
-        if field == "coverage" and value > 1:
-            raise ValueError(
-                f"coverage debe estar entre 0 y 1 "
-                f"en la fila {i}."
-            )
-
-        if field in ("factores", "iteraciones") and not value.is_integer():
-            raise ValueError(
-                f"{field} debe ser un entero en la fila {i}."
-            )
-
-        if field in ("n_raw", "n_train", "n_val", "n_test"):
-            if not value.is_integer():
+            try:
+                value = float(value)
+            except (TypeError, ValueError):
                 raise ValueError(
-                    f"{field} debe ser un entero en la fila {i}.")
+                    f"{field} no es numérico en la fila {i}."
+                )
+
+            if not math.isfinite(value) or value < 0:
+                raise ValueError(
+                    f"{field} debe ser finito y no negativo "
+                    f"en la fila {i}."
+                )
+
+            if field == "coverage" and value > 1:
+                raise ValueError(
+                    f"coverage debe estar entre 0 y 1 "
+                    f"en la fila {i}."
+                )
+
+            if field in ("factores", "iteraciones") and not value.is_integer():
+                raise ValueError(
+                    f"{field} debe ser un entero en la fila {i}."
+                )
+
+            if field in ("n_raw", "n_train", "n_val", "n_test"):
+                if not value.is_integer():
+                    raise ValueError(
+                        f"{field} debe ser un entero en la fila {i}."
+                    )
 
     validated_rows.append(row)
     
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     new_file = not RUNS_CSV.exists()
-
+    
     if not new_file:
         with open(RUNS_CSV, "r", newline="", encoding="utf-8") as f:
             reader = csv.reader(f)
             existing_fields = next(reader, [])
 
-    if existing_fields != FIELDS:
-        raise ValueError(
-            "La cabecera de results.csv no coincide con FIELDS. "
-            "Es necesario migrar el archivo o crear uno nuevo."
-        )
-    
+        if existing_fields != FIELDS:
+            raise ValueError(
+                "La cabecera de results.csv no coincide con FIELDS. "
+                "Es necesario migrar el archivo o crear uno nuevo."
+            )
+        
     with open(RUNS_CSV, "a", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=FIELDS)
         if new_file:

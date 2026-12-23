@@ -1,10 +1,6 @@
-from xml.parsers.expat import errors
-
 import numpy as np
 import pandas as pd
 
-from lenskit.data import ItemListCollection, UserIDKey
-from lenskit.metrics import RunAnalysis, NDCG, RecipRank
 
 from src.tfm_als.config import PROCESSED_DIR, RESULTS_DIR, K, RELEVANT_THRESHOLD
 
@@ -37,8 +33,8 @@ def rating_metrics(preds: pd.DataFrame, test: pd.DataFrame) -> dict:
     
     m = test[["user_id", "item_id", "rating"]].merge(
         preds[["user_id", "item_id", "score"]],
-        on=["user_id", "item_id"], how="left"), validate="one_to_one"
-    
+        on=["user_id", "item_id"], how="left", validate="one_to_one") 
+        
     scored = m["score"].notna()
 
     n_test = len(m)
@@ -69,6 +65,10 @@ def rating_metrics(preds: pd.DataFrame, test: pd.DataFrame) -> dict:
 
 
 def ranking_metrics(recs: pd.DataFrame, test_rel, k: int) -> dict:
+
+    from lenskit.data import ItemListCollection, UserIDKey
+    from lenskit.metrics import RunAnalysis, NDCG, RecipRank
+    
     items = ItemListCollection.from_df(
         recs[["user_id", "item_id", "score", "rank"]], UserIDKey)
     ra = RunAnalysis()
@@ -78,6 +78,9 @@ def ranking_metrics(recs: pd.DataFrame, test_rel, k: int) -> dict:
 
 
 def evaluate(dataset: str, k: int = K) -> pd.DataFrame:
+    
+    from lenskit.data import ItemListCollection, UserIDKey
+    
     test = pd.read_parquet(PROCESSED_DIR / dataset / "test.parquet")
     test_rel = ItemListCollection.from_df(
         test[test["rating"] >= RELEVANT_THRESHOLD], UserIDKey)

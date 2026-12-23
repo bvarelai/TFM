@@ -1,6 +1,5 @@
 
 import argparse
-from html import parser
 from itertools import product
 
 from src.tfm_als.config import ALL_DATASETS, ALL_LIBRARIES, ALL_STAGES
@@ -11,8 +10,6 @@ from src.tfm_als.utils.bench_utils import (
 )
 
 from src.tfm_als.benchmarks.benchmark_prep import benchmark
-from src.tfm_als.models.als_lenskit import run_lenskit
-
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Ejecutor de experimentos del TFM.")
@@ -27,11 +24,17 @@ def parse_args():
     parser.add_argument("--damping", type=float, default=5.0)
     args = parser.parse_args()
 
-    if args.reps <= 0:
-        parser.error("--reps debe ser mayor que cero.")
+    if any(value <= 0 for value in args.factors):
+        parser.error("--factors debe contener enteros positivos.")
 
-    if args.warmup < 0:
-        parser.error("--warmup no puede ser negativo.")
+    if any(value <= 0 for value in args.iterations):
+        parser.error("--iterations debe contener enteros positivos.")
+
+    if any(value <= 0 for value in args.regularization):
+        parser.error("--regularization debe contener valores positivos.")
+
+    if args.damping < 0:
+        parser.error("--damping no puede ser negativo.")
 
     return args
 
@@ -57,51 +60,53 @@ def run_preparation(args):
 def run_als(args):
     print("\n=== BENCHMARK ALS ===")
 
-    libraries = (
-        ["lenskit", "pyspark"]
-        if args.library == ALL_LIBRARIES
-        else [args.library]
-    )
-
-    configurations = product(
-        args.factors,
-        args.iterations,
-        args.regularization
-    )
-
+    libraries = [args.library]
+    
     # Materializar las configuraciones para poder reutilizarlas
-    configurations = list(configurations)
+    configurations = list(product(
+            args.factors,
+            args.iterations,
+            args.regularization
+    ))
+    
+    for dataset in args.datasets:
+        for factors, iterations, regularization in configurations:
 
-    for library in libraries:
-        for dataset in args.datasets:
-            for factors, iterations, regularization in configurations:
+            for rep in range(args.reps):
+                print(
+                    f"\nDataset={dataset}, "
+                    f"library={args.library}, "
+                    f"factors={factors}, "
+                    f"iterations={iterations}, "
+                    f"regularization={regularization}, "
+                    f"rep={rep}"
+                )
 
-                for rep in range(args.reps):
-                    print(
-                        f"\nDataset={dataset}, "
-                        f"library={library}, "
-                        f"factors={factors}, "
-                        f"iterations={iterations}, "
-                        f"regularization={regularization}, "
-                        f"rep={rep}"
+                if args.library == "lenskit":
+
+                    from src.tfm_als.models.als_lenskit import run_lenskit
+
+                    run_lenskit(
+                        dataset=dataset,
+                        embedding_size=factors,
+                        epochs=iterations,
+                        regularization=regularization,
+                        damping=args.damping,
+                        rep=rep
                     )
 
-                    if library == "lenskit":
-                        run_lenskit(
-                            dataset=dataset,
-                            embedding_size=factors,
-                            epochs=iterations,
-                            regularization=regularization,
-                            damping=args.damping,
-                            rep=rep
-                        )
+                elif args.library == "pyspark":
 
-                    elif library == "pyspark":
-                        raise NotImplementedError(
-                            "La implementación PySpark todavía "
-                            "no está disponible."
-                        )
+                    from src.tfm_als.models.als_spark import run_spark
 
+                    run_spark(
+                        dataset=dataset,
+                        rank=factors,
+                        max_iter=iterations,
+                        reg_param=regularization,
+                        rep=rep
+                    )            
+        
     print("\nBenchmark ALS finalizado.")
 
 
@@ -110,10 +115,10 @@ def main():
 
     save_environment()
 
-    if args.stage in ("prep"):
+    if "prep" in args.stage:
         run_preparation(args)
 
-    if args.stage in ("als"):
+    if "als" in args.stage:
         run_als(args)
 
 if __name__ == "__main__":
