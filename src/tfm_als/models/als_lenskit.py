@@ -19,7 +19,7 @@ def _run_lenskit(
     regularization: float = 0.1,
     damping: float = 5.0,
     rep: int = 0,
-    final: bool = True,
+    final: bool = False,
     best_validation_rmse: float | None = None
 ) -> pd.DataFrame:
 
@@ -188,11 +188,9 @@ def _run_lenskit(
         if final
         else "validation_metrics.json"
     )
-
-    
     
     with open(
-        output_dir / "metrics.json",
+        output_dir / metrics_filename,
         "w",
         encoding="utf-8"
     ) as f:

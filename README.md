@@ -1,10 +1,37 @@
 # TFM sobre recomendación
-## Entorno
-La version de python utilizada para este proyecto es la `3.11.9`, que se puede descargar [aqui](https://www.python.org/ftp/python/3.11.9/python-3.11.9-amd64.exe)
+**ACLARACION**: Todos los comandos y ejecuciones se realizaron sobre la terminal de powershell.
+## Preparacion del entorno Entorno
+La version de python utilizada para este proyecto es la `3.11.9`, que se descarga en este [enlace](https://www.python.org/ftp/python/3.11.9/python-3.11.9-amd64.exe). Para la ejecucion de Pyspark en local, fue necesario instalar la version de Java 21, que se encuentra en el siguiente [enlace](https://download.oracle.com/java/21/archive/jdk-21.0.12.1_windows-x64_bin.exe). 
+### Librerias a instalar
+```powershell
+python -m pip install --upgrade pip
+py -3.11 -m venv .venv
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+### Variables del sistema a definir
+Asimismo, para el funcionamiento de Java, se debe crear una nueva variable de entorno del sistema llamada `JAVA_HOME` y añadir esta variable al `Path` del sistema:
+```bash
+# Creacion de la variable
+JAVA_HOME=C:\Program Files\Java\jdk-21
+# Añadir al Path
+%JAVA_HOME%\bin
+```
+Además, para el funcionamiento de Pyspark, se deben definir las variables `SPARK_HOME`, `PYSPARK_DRIVER_PYTHON` y `PYSPARK_PYTHON` de la siguiente manera:
 
+```powershell
+New-Item -ItemType Junction `
+    -Path "C:\TFM_Spark" `
+    -Target "C:\Users\brais\Documents\Master\segundo_año\TFM\TFM\.venv\Lib\site-packages\pyspark"
+```
+```powershell
+SPARK_HOME=C:\TFM_Spark
+PYSPARK_PYTHON=C:\Users\brais\Documents\Master\segundo_año\TFM\TFM\.venv\Scripts\python.exe
+PYSPARK_DRIVER_PYTHON=C:\Users\brais\Documents\Master\segundo_año\TFM\TFM\.venv\Scripts\python.exe
+```
 ## Datos
 Los datasets se descargan de [GroupLens](https://grouplens.org/datasets/movielens/) y se descomprimen en `data/raw/`:
-
 - [MovieLens 100K](https://files.grouplens.org/datasets/movielens/ml-100k.zip) → `data/raw/ml-100k/`
 - [MovieLens 1M](https://files.grouplens.org/datasets/movielens/ml-1m.zip) → `data/raw/ml-1m/`
 - [MovieLens 10M](https://files.grouplens.org/datasets/movielens/ml-10m.zip) → `data/raw/ml-10M100K/`
@@ -39,5 +66,5 @@ El argumento `--warmup` se aplica actualmente a la preparación de datos, no a l
 
 ### Ejemplo de ejecución
 ```bash
-python run.py --stage als --library lenskit --datasets ml-100k --factors 20 50 100 --iterations 5 10 20 --regularization 0.01 0.1 1.0 --reps 3
+python run.py --stage als --datasets ml-100k --library pyspark --reps 1 --factors 20 --iterations 5 --regularization 0.1
 ```
